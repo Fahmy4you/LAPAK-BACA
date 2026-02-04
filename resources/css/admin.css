@@ -1,0 +1,278 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme {
+    --font-poppins: "Poppins", Arial, Helvetica, sans-serif;
+    --font-fredoka: "Fredoka", cursive, Arial, Helvetica, sans-serif;
+    --color-text: var(--color-text);
+    --color-background: var(--color-background);
+    --color-background-secondary: var(--color-background-secondary);
+    --color-gray-secondary: var(--color-gray-secondary);
+    --color-text-white: var(--color-text-white);
+    --color-text-dark: var(--color-text-dark);
+    --color-blue: var(--color-blue);
+    --color-gray-text: var(--color-gray-text);
+}
+
+body {
+    @apply overflow-x-hidden bg-background-secondary text-text font-poppins;
+}
+
+a,
+button {
+    @apply cursor-pointer;
+}
+
+/* SIDEBAR */
+#sidebar {
+    @apply fixed max-w-[260px] w-full bg-background top-0 left-0 h-full overflow-y-hidden transition-all duration-300 z-[200];
+    scrollbar-width: none;
+}
+#sidebar.hide {
+    @apply max-w-[60px];
+}
+#sidebar.hide:hover {
+    @apply max-w-[260px];
+}
+#sidebar::-webkit-scrollbar {
+    display: none;
+}
+#sidebar .brand {
+    @apply text-2xl mt-2 flex items-center h-[64px] font-bold text-blue sticky top-0 left-0 z-[100] bg-background transition-all duration-300 px-[6px];
+}
+#sidebar .icon {
+    @apply min-w-[48px] flex justify-center items-center mr-[6px];
+}
+#sidebar .icon-right {
+    @apply ml-auto transition-all duration-300;
+}
+#sidebar .side-menu {
+    @apply my-3 px-5 transition-all duration-300 flex flex-col;
+    height: calc(100% - 90px);
+}
+#sidebar.hide .side-menu {
+    @apply px-[6px];
+}
+#sidebar.hide:hover .side-menu {
+	@apply px-5;
+}
+#sidebar .side-menu a,
+#sidebar .side-menu button {
+    @apply flex items-center text-sm text-text py-3 pr-4 transition-all duration-300 rounded-[10px] my-1 whitespace-nowrap;
+}
+#sidebar .side-menu > li > a:hover,
+#sidebar .side-menu > li > button:hover,
+#sidebar .side-menu > div > li > a:hover {
+    @apply bg-gray-secondary;
+}
+#sidebar .side-menu > li > a.active .icon-right,
+#sidebar .side-menu > li > button.active .icon-right {
+    @apply rotate-z-90;
+}
+#sidebar .side-menu > li > a.active,
+#sidebar .side-menu > li > button.active {
+    @apply bg-blue text-text-white;
+}
+#sidebar .divider {
+    @apply mt-4 text-xs uppercase font-bold text-text transition-all duration-300 whitespace-nowrap;
+}
+#sidebar.hide:hover .divider {
+	@apply text-left;
+}
+#sidebar.hide .divider {
+    @apply text-center;
+}
+#sidebar .side-dropdown {
+    @apply pl-[54px] max-h-0 overflow-y-hidden transition-all duration-500;
+}
+#sidebar .side-dropdown.show {
+    @apply max-h-[200px];
+}
+#sidebar .side-dropdown a.active,
+#sidebar .side-dropdown a:hover {
+    @apply text-blue;
+}
+
+/* CONTENT */
+#content {
+    @apply relative left-[260px] transition-all duration-300 w-[calc(100%-60px)] min-[850px]:w-[calc(100%-260px)];
+}
+#sidebar.hide + #content {
+    @apply left-[60px];
+    width: calc(100% - 60px);
+}
+/* NAVBAR */
+nav {
+    @apply bg-background h-[64px] px-5 flex items-center sticky top-0 left-0 z-100;
+    grid-gap: 28px;
+}
+nav .toggle-sidebar {
+    @apply text-xl cursor-pointer;
+}
+nav form {
+    @apply w-[50px] min-[550px]:w-[300px] min-[750px]:w-[300px] min-[900px]:w-[400px] min-[1040px]:w-[500px] mr-auto;
+}
+nav .form-group {
+    @apply relative;
+}
+nav .form-group input,
+nav .form-group-melayang input {
+    @apply w-full bg-background-secondary rounded-[5px] border-0 outline-0 p-[10px_46px_10px_16px] transition-all duration-300;
+}
+nav .form-group-melayang input {
+    @apply shadow shadow-blue/30;
+}
+nav .form-group input {
+    @apply hidden min-[550px]:block;
+}
+nav .form-group input:focus,
+nav .form-group-melayang input:focus {
+    @apply shadow shadow-blue/30;
+}
+nav .form-group .icon,
+nav .form-group-melayang .icon {
+    @apply absolute top-1/2 -translate-1/2 right-4 text-text cursor-pointer min-[550px]:cursor-default;
+}
+nav .form-group-melayang {
+    @apply absolute bg-background-secondary py-[5px] left-3 rounded-[10px] w-[300px] transition-all duration-300 opacity-0 pointer-events-none;
+    top: calc(100% + 20px);
+    box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.1);
+}
+nav .form-group-melayang.show {
+    @apply max-[550px]:opacity-100 max-[550px]:pointer-events-auto;
+    top: calc(100% + 10px);
+}
+nav .form-group i,
+nav .form-group-melayang i {
+    color: var(--color-text-white) !important;
+}
+nav .nav-link {
+    @apply relative hidden md:block min-w-[36px] min-h-[36px] w-[36px] h-[36px] ml-5 cursor-pointer;
+}
+nav .nav-link .icon {
+    @apply text-lg text-text bg-background flex w-full h-full items-center justify-center rounded-full;
+}
+nav .nav-link .badge {
+    @apply absolute top-1 right-1 w-4 h-4 rounded-[50%] bg-red-500 flex justify-center items-center text-gray-50 text-[10px] font-bold;
+}
+nav .divider {
+    @apply w-[1px] bg-gray-500 h-3 hidden min-[1000px]:block;
+}
+nav .profile {
+    @apply relative min-w-[50px] justify-end flex items-center gap-2 text-sm cursor-pointer;
+}
+nav .profile img {
+    @apply min-w-[36px] min-h-[36px] w-[36px] h-[36px] rounded-[50%] object-cover;
+}
+nav .profile .profile-link {
+    @apply absolute right-0 bg-background py-[10px] rounded-[10px] w-[160px] opacity-0 pointer-events-none transition-all duration-300 shadow shadow-blue/50;
+    top: calc(100% + 20px);
+}
+nav .profile .profile-link.show {
+    @apply opacity-100 pointer-events-auto;
+    top: calc(100% + 10px);
+}
+nav .profile .profile-link a,
+nav .profile .profile-link form {
+    @apply py-[10px] px-[16px] flex gap-[5px] text-sm text-text items-center justify-between transition-all duration-300 hover:bg-gray-secondary;
+}
+nav .profile .profile-link a span,
+nav .profile .profile-link form button {
+    @apply flex items-center justify-center gap-1;
+}
+nav .profile .profile-link .badge {
+    @apply size-5 flex items-center justify-center bg-red-500 text-white text-[10px] rounded-full;
+}
+
+/* MAIN */
+main {
+    @apply w-full p-[24px_20px_20px_20px];
+}
+main .title-container {
+    @apply flex justify-between min-[600px]:items-center px-3 flex-col min-[600px]:flex-row items-start gap-5;
+}
+main .title-container .btn-plus {
+    @apply flex items-center gap-2 px-3 py-2 bg-blue text-text-white text-[15px] rounded-lg;
+}
+main .title {
+    @apply text-3xl font-bold mb-[10px];
+}
+main .breadcrumbs {
+    @apply flex gap-[6px];
+}
+main .breadcrumbs li,
+main .breadcrumbs li a {
+    @apply text-sm;
+}
+main .breadcrumbs li a {
+    @apply text-blue;
+}
+main .breadcrumbs li a.active,
+main .breadcrumbs li.divider {
+    @apply text-gray-text pointer-events-none;
+}
+
+.btn-primary-table {
+    @apply items-center gap-1 rounded-lg bg-blue-500 px-3 py-1 text-xs text-white hover:bg-blue-600;
+}
+
+.btn-danger-table {
+    @apply items-center gap-1 rounded-lg bg-red-500 px-3 py-1 text-xs text-white hover:bg-red-600;
+}
+
+.btn-primary-detail {
+    @apply rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white hover:bg-blue-600 flex items-center gap-2;
+}
+
+.btn-danger-detail {
+    @apply rounded-lg bg-red-500 px-5 py-2 text-sm font-medium text-white hover:bg-red-600 flex items-center gap-2;
+}
+
+@layer components {
+    .cardTrafficDashboard {
+        @apply bg-background rounded-xl shadow p-5 flex items-center gap-4 hover:shadow-lg transition;
+
+        .icon-container {
+            @apply size-13 flex items-center justify-center rounded-full text-2xl;
+        }
+
+        .titleCardTrafficDashboard {
+            @apply text-sm text-gray-secondary;
+        }
+        .countTextCardTrafficDashboard {
+            @apply text-2xl font-bold text-text;
+        }
+    }
+
+    .card_koleksi {
+        @apply block flex relative overflow-hidden items-center bg-background shadow-lg rounded-xl p-5 gap-x-5 w-full cursor-pointer hover:scale-[1.005] transition duration-500;
+
+        img {
+            @apply w-[100px] h-[125px] rounded-lg object-cover;
+        }
+
+        .hapus_koleksi {
+            @apply absolute top-0 right-0 cursor-pointer bg-blue text-text-white text-sm p-2 hover:bg-red-500 transition duration-300 rounded-bl-lg;
+        }
+
+        .info_koleksi {
+            @apply flex-1 mt-0;
+
+            h4 {
+                @apply text-lg min-[600px]:text-xl font-fredoka font-semibold line-clamp-2;
+            }
+
+            .kategori_koleksi {
+                @apply mt-1 mb-2 flex gap-x-3;
+
+                span {
+                    @apply text-xs px-2 min-[600px]:px-3 py-0.5 border border-text rounded-full;
+                }
+            }
+
+            p {
+                @apply text-xs min-[600px]:text-sm mt-1;
+            }
+        }
+    }
+}
