@@ -45,7 +45,7 @@
     </form>
 
     <div class="grid grid-cols-1 min-[1200px]:grid-cols-2 mt-5 gap-5">
-        @foreach($bukuFavorit as $favorit)
+        @forelse($bukuFavorit as $favorit)
             <a class="card_koleksi">
                 <form action="{{ route('favorit_delete', ['id' => $favorit->id_favorit]) }}" method="POST">
                     @method('DELETE')
@@ -63,7 +63,9 @@
                     <p>Tgl Terbit : {{ $favorit->buku->tanggal_terbit }}</p>
                 </div>
             </a>
-        @endforeach
+        @empty
+            <h3 class="text-base font-semibold text-center my-10 col-span-full">Data Buku Favorit Kosong</h3>
+        @endforelse
     </div>
 
 

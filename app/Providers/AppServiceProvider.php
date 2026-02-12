@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use App\Services\DendaCalculatorService;
+use App\Services\DailyJobServices;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('admin-user', function(User $user) {
             return in_array($user->role_id, [1,2]);
+        });
+
+        DailyJobServices::run('denda_harian', function () {
+            DendaCalculatorService::processDaily();
         });
     }
 }

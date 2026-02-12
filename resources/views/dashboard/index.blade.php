@@ -30,63 +30,65 @@
       </div>
   @endif
 
-  <div class="grid grid-cols-1 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3 min-[1200px]:grid-cols-4 gap-6 mt-5">
+  @can('admin')
+    <div class="grid grid-cols-1 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3 min-[1200px]:grid-cols-4 gap-6 mt-5">
 
-    <!-- Total Transaksi -->
-    <div class="cardTrafficDashboard">
-        <div class="icon-container bg-blue-100 text-blue-600">
-            <i class='bx bx-transfer'></i>
-        </div>
-        <div>
-            <p class="titleCardTrafficDashboard">Total Transaksi</p>
-            <p class="countTextCardTrafficDashboard">{{ $totalTransaksi }}</p>
-        </div>
+      <!-- Total Transaksi -->
+      <div class="cardTrafficDashboard">
+          <div class="icon-container bg-blue-100 text-blue-600">
+              <i class='bx bx-transfer'></i>
+          </div>
+          <div>
+              <p class="titleCardTrafficDashboard">Total Transaksi</p>
+              <p class="countTextCardTrafficDashboard">{{ $totalTransaksi }}</p>
+          </div>
+      </div>
+
+      <!-- Total User -->
+      <div class="cardTrafficDashboard">
+          <div class="icon-container bg-green-100 text-green-600">
+              <i class='bx bx-user'></i>
+          </div>
+          <div>
+              <p class="titleCardTrafficDashboard">Total User</p>
+              <p class="countTextCardTrafficDashboard">{{ $totalUser }}</p>
+          </div>
+      </div>
+
+      <!-- Total Buku -->
+      <div class="cardTrafficDashboard">
+          <div class="icon-container bg-yellow-100 text-yellow-600">
+              <i class='bx bx-book'></i>
+          </div>
+          <div>
+              <p class="titleCardTrafficDashboard">Total Buku</p>
+              <p class="countTextCardTrafficDashboard">{{$totalBuku}}</p>
+          </div>
+      </div>
+
+      <!-- Total Kategori -->
+      <div class="cardTrafficDashboard">
+          <div class="icon-container bg-purple-100 text-purple-600">
+              <i class='bx bx-category'></i>
+          </div>
+          <div>
+              <p class="titleCardTrafficDashboard">Total Kategori</p>
+              <p class="countTextCardTrafficDashboard">12</p>
+          </div>
+      </div>
     </div>
 
-    <!-- Total User -->
-    <div class="cardTrafficDashboard">
-        <div class="icon-container bg-green-100 text-green-600">
-            <i class='bx bx-user'></i>
-        </div>
-        <div>
-            <p class="titleCardTrafficDashboard">Total User</p>
-            <p class="countTextCardTrafficDashboard">{{ $totalUser }}</p>
-        </div>
+    <div class="bg-background rounded-lg shadow p-3 mt-5 overflow-x-auto">
+      <div id="chartTraffic" class="min-w-[600px]"></div>
     </div>
+  @endcan
 
-    <!-- Total Buku -->
-    <div class="cardTrafficDashboard">
-        <div class="icon-container bg-yellow-100 text-yellow-600">
-            <i class='bx bx-book'></i>
-        </div>
-        <div>
-            <p class="titleCardTrafficDashboard">Total Buku</p>
-            <p class="countTextCardTrafficDashboard">{{$totalBuku}}</p>
-        </div>
-    </div>
-
-    <!-- Total Kategori -->
-    <div class="cardTrafficDashboard">
-        <div class="icon-container bg-purple-100 text-purple-600">
-            <i class='bx bx-category'></i>
-        </div>
-        <div>
-            <p class="titleCardTrafficDashboard">Total Kategori</p>
-            <p class="countTextCardTrafficDashboard">12</p>
-        </div>
-    </div>
-  </div>
-
-  <div class="bg-background rounded-lg shadow p-3 mt-5 overflow-x-auto">
-    <div id="chartTraffic" class="min-w-[600px]"></div>
-  </div>
-  
   <div class="mt-8">
-    <h3 class="font-bold text-lg min-[600px]:text-xl">Transaksi Buku Anda</h3>
+    <h3 class="font-bold text-lg min-[600px]:text-xl">Transaksi Tertunda</h3>
 
     <div class="flex flex-col gap-5 mt-5">
-      @foreach ($transaksiKu as $transaksi)
-        <a href="{{ route('buku_detail', ['id' => $transaksi->buku_id]) }}" class="block group relative w-full">
+      @forelse ($transaksiKu as $transaksi)
+        <a href="{{ route('transaksi_user.show', ['id' => $transaksi->id_transaksi]) }}" class="block group relative w-full">
           <div class="flex flex-col min-[500px]:flex-row overflow-hidden rounded-2xl bg-background backdrop-blur shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
 
             <!-- Status Badge -->
@@ -152,11 +154,22 @@
                       <span class="font-medium text-text">{{ $transaksi->updated_at }}</span>
                     </p>
                 </div>
+
+                <div class="flex flex-col min-[820px]:flex-row gap-x-5">
+                  <form action="{{ route('hapus_transaksi', ['id' => $transaksi->id_transaksi]) }}" method="POST">
+                      @method('DELETE')
+                      @csrf
+                      <button type="submit" id="btn-delete" data-pesan="Apakah anda yakin ingin menghapus transaksi" class="btn-danger-detail w-full mt-4 justify-center">{{ $transaksi->status == 0 ? 'Batalkan Transaksi' : 'Hapus Riwayat' }}</button>
+                  </form>
+                </div>
             </div>
 
           </div>
         </a>
-      @endforeach
+
+      @empty
+        <h3 class="text-sm font-semibold my-5">Anda tidak memiliki transaksi yang sedang ditunda</h3>
+      @endforelse
       
 
     </div>
@@ -317,8 +330,45 @@
       ]
     };
 
-        var chart = new ApexCharts(document.querySelector("#chartTraffic"), options);
-        chart.render();
+    var chart = new ApexCharts(
+      document.querySelector("#chartTraffic"),
+      options
+    );
+
+    function updateApexTooltipTheme() {
+      const tooltip = document.querySelector('.apexcharts-tooltip');
+      const theme = document.documentElement.getAttribute('data-theme');
+
+      if (!tooltip) return;
+
+      if (theme === "light") {
+        tooltip.classList.remove('apexcharts-theme-dark');
+        tooltip.classList.add('apexcharts-theme-light');
+      } else {
+        tooltip.classList.remove('apexcharts-theme-light');
+        tooltip.classList.add('apexcharts-theme-dark');
+      }
+    }
+
+    chart.render().then(() => {
+      // jalankan saat pertama render
+      updateApexTooltipTheme();
+
+      // observe perubahan data-theme di <html>
+      const observer = new MutationObserver(() => {
+        updateApexTooltipTheme();
+      });
+
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
+
+      // jaga-jaga karena tooltip sering recreate saat hover
+      document.addEventListener('mousemove', () => {
+        updateApexTooltipTheme();
+      });
+    });
   </script>
 
 

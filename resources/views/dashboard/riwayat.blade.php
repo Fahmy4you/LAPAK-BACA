@@ -28,12 +28,12 @@
 
     </form>
 
-    @foreach ($transaksiPerBulan as $bulan)
+    @forelse ($transaksiPerBulan as $bulan)
         <div class="mt-5 mx-3">
             <h1 class="font-fredoka font-semibold mb-1 text-xl">{{ $bulan['label'] }}</h1>
             <div class="flex flex-col gap-5 mt-2">
                 @foreach ($bulan['items'] as $transaksi)
-                    <a href="{{ route('buku_detail', ['id' => $transaksi->buku_id]) }}" class="block group relative w-full">
+                    <a href="{{ route('transaksi_user.show', ['id' => $transaksi->id_transaksi]) }}" class="block group relative w-full">
                         <div class="flex flex-col min-[500px]:flex-row overflow-hidden rounded-2xl bg-background backdrop-blur shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
 
                             <!-- Status Badge -->
@@ -99,6 +99,15 @@
                                     <span class="font-medium text-text">{{ $transaksi->updated_at }}</span>
                                     </p>
                                 </div>
+
+                                <div class="flex flex-col min-[820px]:flex-row gap-x-5">
+                                    <form action="{{ route('hapus_transaksi', ['id' => $transaksi->id_transaksi]) }}" method="POST">
+                                        @method('DELETE')
+                                        @csrf
+                                        <button type="submit" id="btn-delete" data-pesan="Apakah anda yakin ingin menghapus transaksi" class="btn-danger-detail w-full mt-4 justify-center">{{ $transaksi->status == 0 ? 'Batalkan Transaksi' : 'Hapus Riwayat' }}</button>
+                                    </form>
+                                </div>
+                                
                             </div>
 
                         </div>
@@ -108,7 +117,9 @@
         
             </div>
         </div>
-    @endforeach
+    @empty
+        <h3 class="text-base font-semibold text-center my-10">Riwayat Peminjaman Kosong</h3>
+    @endforelse
 
 
 @endsection

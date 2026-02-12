@@ -14,11 +14,24 @@ html {
 
 html[data-theme="dark"] {
 	--color-text: oklch(98.5% 0.002 247.839);
-	--color-background: oklch(21% 0.034 264.665);
+	--color-background: oklch(20.8% 0.042 265.755);
 	--color-background-secondary: oklch(13% 0.028 261.692);
 	--color-gray-secondary: oklch(44.6% 0.03 256.802) ;
 	--color-blue: oklch(54.6% 0.245 262.881);
 	--color-gray-text: oklch(70.7% 0.022 261.325);
+}
+
+@theme {
+    --font-poppins: "Poppins", Arial, Helvetica, sans-serif;
+    --font-fredoka: "Fredoka", cursive, Arial, Helvetica, sans-serif;
+    --color-text: var(--color-text);
+    --color-background: var(--color-background);
+    --color-background-secondary: var(--color-background-secondary);
+    --color-gray-secondary: var(--color-gray-secondary);
+    --color-text-white: var(--color-text-white);
+    --color-text-dark: var(--color-text-dark);
+    --color-blue: var(--color-blue);
+    --color-gray-text: var(--color-gray-text);
 }
 
 body {
@@ -68,4 +81,12 @@ body {
   opacity: 1;
   transform: rotate(360deg);
   color: var(--color-gray-100);
+}
+
+.bgblur {
+	@apply top-0 left-0 w-full h-screen fixed bg-gray-50/30 backdrop-blur-sm z-99 opacity-0 pointer-events-none transition duration-300;
+}
+
+.bgblur.active {
+	@apply opacity-100 pointer-events-auto;
 }

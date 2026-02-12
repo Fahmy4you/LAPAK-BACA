@@ -81,6 +81,23 @@
         @error('role_id')
             <p class="text-red-500 my-1">{{ $message }}</p>
         @enderror
+
+        <!-- Select -->
+        <div class="space-y-1">
+            <label class="text-sm font-medium text-gray-700">Aktifasi</label>
+            <select name="is_aktif" class="w-full rounded-lg border border-gray-secondary px-3 py-2 text-sm focus:border-blue placeholder:text-gray-text focus:outline-none focus:ring-1 focus:ring-blue">
+                <option class="bg-background" value="1" @selected(old('is_aktif') == '1')>
+                    Aktif
+                </option>
+                <option class="bg-background" value="0" @selected(old('is_aktif') == '0')>
+                    Non Aktif
+                </option>
+
+            </select>
+        </div>
+        @error('is_aktif')
+            <p class="text-red-500 my-1">{{ $message }}</p>
+        @enderror
         
         <label class="text-sm font-medium text-gray-700 mt-5">Pilih Foto Profil</label>
         <div id="avatarWrapper" data-isrequired="false" class="size-20 group rounded-full overflow-hidden relative cursor-pointer">

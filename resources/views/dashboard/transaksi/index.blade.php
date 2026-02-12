@@ -37,7 +37,7 @@
     <form action="" method="GET" class="flex justify-end items-end min-[600px]:items-center flex-col min-[600px]:flex-row gap-2 mt-5">
         <!-- Search -->
         <div class="flex items-center w-full max-w-[400px] h-[40px] border rounded-lg overflow-hidden">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari data sesuai ID Transaksi, Judul Buku, Kode Buku, Nama, Username..." class="flex-1 h-full px-3 text-[15px] border-0 outline-0 placeholder:text-gray-text"/>
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari data sesuai ID, Kode Buku, Username..." class="flex-1 h-full px-3 text-[15px] border-0 outline-0 placeholder:text-gray-text"/>
 
             <button class="w-[50px] h-full bg-blue text-text-white focus:ring-2 focus:ring-blue">
                 <i class="bx bx-search text-lg"></i>
@@ -53,6 +53,7 @@
 
         <!-- Status Filter By -->
         <select name="status_filter" onchange="this.form.submit()" class="px-4 h-[40px] text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue">
+            <option class="bg-background" value="semua" {{ request('status_filter') == 'semua' ? 'selected' : '' }}>Semua</option>
             <option class="bg-background" value="tertunda" {{ request('status_filter') == 'tertunda' ? 'selected' : '' }}>Tertunda</option>
             <option class="bg-background" value="dipinjam" {{ request('status_filter') == 'dipinjam' ? 'selected' : '' }}>Dipinjam</option>
             <option class="bg-background" value="terlambat" {{ request('status_filter') == 'terlambat' ? 'selected' : '' }}>Terlambat</option>
@@ -116,10 +117,8 @@
                                     </form>
 
                                 @elseif($transaksi->status == 1)
-                                    <form action="{{ route('edit_status_transaksi', ['id' => $transaksi->id_transaksi, 'status' => 'dikembalikan']) }}" class="hidden min-[900px]:block" method="POST">
-                                        @method('PUT')
-                                        @csrf
-                                        <button data-pesan="Apakah Sudah Dikembalikan Data Ini ?" id="btn-delete" type="submit" class="inline-flex items-center gap-1 rounded-lg bg-green-500 px-3 py-1 text-xs text-white hover:bg-green-600">
+                                    <form class="hidden min-[900px]:block form-kembali" method="POST" data-judul="{{ $transaksi->buku->judul_buku }}" data-max="{{ $transaksi->pinjamanSaatIni }}" data-id="{{ $transaksi->id_transaksi }}">
+                                        <button id="btn-kembalikan" class="inline-flex items-center gap-1 rounded-lg bg-green-500 px-3 py-1 text-xs text-white hover:bg-green-600">
                                         <i class='bx bx-check'></i> Sudah Dikembalikan
                                         </button>
                                     </form>
@@ -146,4 +145,124 @@
             </tbody>
         </table>
     </div>
+@endsection
+
+@section('modal')
+    <div class="bgblur" style="z-index: 999 !important;"></div>
+    <div class="modal-quantity">
+        
+        <!-- Header Modal -->
+        <div class="header-modal-quantity">
+            <h3>
+                Laskar Pelangi
+            </h3>
+            <p>Masukkan jumlah buku yang ingin dikembalikan.</p>
+        </div>
+
+        <!-- Body Modal -->
+        <div class="body-modal-quantity">
+            <label for="quantity">
+                Jumlah Pengembalian <span id="maximum">(MAX 11)</span>
+            </label>
+            <input type="number" id="quantity" min="1" placeholder="Contoh: 1">
+            <p class="text-sm text-red-500 mt-1 text-error-modal hidden">Error</p>
+        </div>
+
+        <!-- Footer Modal -->
+        <div class="footer-modal-quantity">
+            <button id="btn_kirim">
+                Kembalikan
+            </button>
+            <button id="btn_close">
+                Batal
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const modal_quantity = document.querySelector('.modal-quantity');
+        const bgblur = document.querySelector('.bgblur'); 
+        const btn_close = document.querySelector('#btn_close');
+        const text_error = document.querySelector('.text-error-modal');
+        const inputQuantity = modal_quantity.querySelector('.body-modal-quantity input');
+        let maximum_quant = 0;
+        let id_transaksi = 0;
+
+        document.querySelectorAll('#btn-kembalikan').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                text_error.classList.add('hidden');
+                const form = e.target.closest('.form-kembali');
+                const judul = form.dataset.judul;
+                const maximum = form.dataset.max;
+                const id = form.dataset.id;
+                modal_quantity.querySelector('.header-modal-quantity h3').textContent = judul;
+                modal_quantity.querySelector('#maximum').textContent = `(MAX : ${maximum})`;
+                maximum_quant = Number(maximum);
+                id_transaksi = id;
+                
+
+                bgblur.classList.add('active');
+                modal_quantity.classList.add('active');
+            });
+        });
+
+        function closeModal() {
+            modal_quantity.classList.remove("active");
+            setTimeout(() => {
+                bgblur.classList.remove("active");
+            }, 500);
+        }
+
+        btn_close.addEventListener('click', closeModal)
+        window.addEventListener('click', (e) => {
+
+            // kalau klik di DALAM modal → abaikan
+            if (modal_quantity.contains(e.target)) return;
+
+            // selain itu → tutup modal
+            closeModal();
+        });
+
+        document.querySelector('#btn_kirim').addEventListener('click', (e) => {
+            e.preventDefault();
+            text_error.classList.add('hidden');
+            const value = Number(inputQuantity.value);
+            
+            if(value <= 0 || value == null || value == '') {
+                text_error.innerHTML = 'harus diisi atau tidak sama dengan 0'
+                text_error.classList.remove('hidden');
+                return;
+            } 
+
+            if(value > maximum_quant) {
+                text_error.innerHTML = 'tidak boleh lebih dari pengajuan'
+                text_error.classList.remove('hidden');
+                return;
+            }
+
+            let url = "{{ route('edit_status_transaksi', ['id' => '__ID__', 'status' => 'dikembalikan']) }}"
+            url = url.replace('__ID__', id_transaksi)
+            const csrf_token = "{{ csrf_token() }}"
+            console.log(url);
+            fetch(url, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'aplication/json',
+                    'X-CSRF-TOKEN': csrf_token,
+                    'Accept': 'aplication/json'
+                },
+                body: JSON.stringify({
+                    is_pengajuan: false,
+                    jumlah_kembali: value,
+                })
+            })
+
+            closeModal();
+            window.location.reload();
+
+        })
+    </script>
 @endsection

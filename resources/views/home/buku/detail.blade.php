@@ -43,20 +43,32 @@
                                     <span>Stok : </span>
                                     <span class="{{ $buku->stok <= 0 ? 'text-red-500' : "text-green-500" }}">{{ $buku->stok <= 0 ? 'Tidak Tersedia' : "Tersedia ($buku->stok)" }}</span>
                                 </p>
-                                <form action="{{ route('favorit_toggle', ['id' => $buku->id_buku]) }}" method="POST" class="mt-3">
-                                    @csrf
-
-                                    <button
-                                        type="submit"
-                                        class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer
-                                        {{ $isFavorit 
-                                            ? 'bg-red-500 hover:bg-red-600 text-white' 
-                                            : 'bg-gray-200 hover:bg-gray-300 text-gray-700' }}">
-                                        <i class="bx {{ $isFavorit ? 'bxs-heart' : 'bx-heart' }} text-lg"></i>
-
-                                        {{ $isFavorit ? 'Hapus dari Favorit' : 'Tambahkan ke Favorit' }}
-                                    </button>
-                                </form>
+                                <div class="flex flex-col min-[460px]:flex-row items-start min-[460px]:items-center gap-3">
+                                    <form action="{{ route('favorit_toggle', ['id' => $buku->id_buku]) }}" method="POST" class="mt-3">
+                                        @csrf
+    
+                                        <button
+                                            type="submit"
+                                            class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer
+                                            {{ $isFavorit 
+                                                ? 'bg-red-500 hover:bg-red-600 text-white' 
+                                                : 'bg-gray-200 hover:bg-gray-300 text-gray-700' }}">
+                                            <i class="bx {{ $isFavorit ? 'bxs-heart' : 'bx-heart' }} text-lg"></i>
+    
+                                            {{ $isFavorit ? 'Hapus dari Favorit' : 'Tambahkan ke Favorit' }}
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('download_qr', ['type' => 'buku', 'id' => $buku->id_buku]) }}" method="POST" class="mt-3">
+                                        @csrf
+    
+                                        <button
+                                            type="submit"
+                                            class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer bg-blue">
+                                            <i class="bx bx-qr-scan text-lg"></i>
+                                            Kode QR
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -103,7 +115,7 @@
                             <!-- Tanggal Pinjam -->
                             <div class="input-container">
                                 <label>Tanggal Pinjam</label>
-                                <input type="date" placeholder="Masukkan tanggal pinjam..." name="tanggal_pinjam"/>
+                                <input type="date" value="{{ old('tanggal_pinjam') }}" placeholder="Masukkan tanggal pinjam..." name="tanggal_pinjam"/>
 
                                 @error('tanggal_pinjam')
                                     <p>{{ $message }}</p>
@@ -112,7 +124,7 @@
                             <!-- Tanggal Kembali -->
                             <div class="input-container">
                                 <label>Tanggal Kembali</label>
-                                <input type="date" placeholder="Masukkan tanggal kembali..." name="tanggal_kembali"/>
+                                <input type="date" value="{{ old('tanggal_kembali') }}" placeholder="Masukkan tanggal kembali..." name="tanggal_kembali"/>
 
                                 @error('tanggal_kembali')
                                     <p>{{ $message }}</p>
@@ -121,7 +133,7 @@
                             <!-- Total Buku -->
                             <div class="input-container">
                                 <label>Total Buku</label>
-                                <input type="number" placeholder="Masukkan jumlah buku..." class="placeholder:text-gray-text" name="total_pinjam"/>
+                                <input type="number" value="{{ old('total_pinjam') }}" placeholder="Masukkan jumlah buku..." class="placeholder:text-gray-text" name="total_pinjam"/>
 
                                 @error('total_pinjam')
                                     <p>{{ $message }}</p>

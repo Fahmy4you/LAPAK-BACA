@@ -66,6 +66,7 @@ class UserController extends Controller
             'username' => 'required|min:3|unique:user,username',
             'password' => 'required|min:5|confirmed',
             'role_id' => 'required|exists:role,id_role',
+            'is_aktif' => 'required|in:0,1',
             'profil' => 'nullable|image|mimes:jpg,png,jpeg|max:3072' // Max 3MB
         ]);
 
@@ -81,7 +82,7 @@ class UserController extends Controller
 
             $createData = User::create($validate);
 
-            return redirect()->route('aktifasi')->with('sukses', 'Berhasil Menambahkan Data User, Aktifasi Sekarang');
+            return redirect()->back()->with('sukses', 'Berhasil Menambahkan Data User');
         } catch(Exception $e) {
 
             return redirect()->back()->with('error', 'Gagal Menambahkan Data User');
@@ -124,7 +125,8 @@ class UserController extends Controller
             'username' => "required|min:3|unique:user,username,$id,id_user",
             'role_id' => 'required|exists:role,id_role',
             'profil' => 'nullable|image|mimes:jpg,png,jpeg|max:3072', // Max 3MB
-            'inputHapus' => 'required|in:true,false'
+            'inputHapus' => 'required|in:true,false',
+            'is_aktif' => 'required|in:0,1',
         ]);
 
         

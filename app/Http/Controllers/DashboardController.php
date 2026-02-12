@@ -5,14 +5,18 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use App\Models\Buku;
 use App\Models\User;
+use App\Models\Denda;
+use App\Models\Laporan;
 use App\Models\Kategori;
 use App\Models\Transaksi;
+use App\Models\Pembayaran;
 use App\Helper\ImageHelper;
 use App\Models\Buku_Favorit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 
 class DashboardController extends Controller
 {
@@ -72,7 +76,7 @@ class DashboardController extends Controller
         }
 
         $transaksiKu = Transaksi::where('user_id', auth()->user()->id_user)
-                                    ->where('status', 1)
+                                    ->where('status', 0)
                                     ->get();
 
         $bukuPopuler = Buku::withCount([
@@ -232,7 +236,7 @@ class DashboardController extends Controller
         }
 
         $transaksiPerBulan = $query->where('user_id', auth()->user()->id_user)
-                                                ->whereIn('status', [1,2])
+                                                ->whereIn('status', [2,3])
                                                 ->orderByDesc('created_at')
                                                 ->get()
                                                 ->groupBy(function ($item) {
@@ -297,5 +301,211 @@ class DashboardController extends Controller
 
             return redirect()->route('favorit')->with('error', 'Gagal Menghapus Data Favorit');
         }
+    }
+
+    public function transaksi_user(Request $request) {
+        $query = Transaksi::with('buku');
+
+        if ($request->filled('search')) {
+            $query->where('id_transaksi', 'like', "%$request->search%");
+        }
+
+        $transaksiPerBulan = $query->where('user_id', auth()->user()->id_user)
+                                                ->where('status', 1)
+                                                ->orderByDesc('created_at')
+                                                ->get()
+                                                ->groupBy(function ($item) {
+                                                    return $item->created_at->format('Y-m');
+                                                })
+                                                ->map(function ($items, $bulan) {
+                                                    return [
+                                                        'label' => Carbon::createFromFormat('Y-m', $bulan)->translatedFormat('F Y'),
+                                                        'items' => $items
+                                                    ];
+                                                });
+
+        return view('dashboard.transaksi-user', [
+            'transaksiPerBulan' => $transaksiPerBulan
+        ]);
+    }
+
+    public function transaksi_user_detail(string $id) {
+        $transaksi = Transaksi::findOrFail($id);
+        if(auth()->check()) {
+            if(auth()->user()->id_user != $transaksi->user_id) {
+                abort(403, 'Transaksi Bukan Milik Anda');
+            }
+        }
+
+        return view('dashboard.transaksi-user-detail', [
+            'transaksi' => $transaksi
+        ]);
+    }
+
+    // HARUSNYA DIA IKUT TRANSAKSI CONTROLLER
+    public function pengembalian_update(Request $request) {
+        // BUG SIAPA AJA BOLEH
+        try {
+            if(!$request->jumlah_pengajuan || !$request->id_transaksi) {
+                return redirect()->back()->with('error', 'Jumlah pengajuan dan id transaksi tidak boleh kosong');
+            }
+
+            $transaksi = Transaksi::find($request->id_transaksi);
+            
+
+            if($transaksi == null) {
+                return redirect()->back()->with('error', 'Data tidak ditemukan');
+            }
+
+            if($transaksi->status != 1) {
+                return redirect()->back()->with('error', 'Transaksi ini statusnya bukan dipinjam');
+            }
+
+            if($request->jumlah_pengajuan > $transaksi->pinjamanSaatIni) {
+                return redirect()->back()->with('error', 'Pengajuan tidak boleh lebih dari pinjaman saat ini');
+            }
+
+            $transaksi->update(['ajukan_pengembalian' => true, 'jumlah_pengajuan' => $request->jumlah_pengajuan]);
+
+            return $request->session()->flash('sukses', 'Berhasil mengajukan pengembalian');
+        } catch(Exception $e) {
+            return redirect()->back()->with('error', 'Gagal mengajukan pengajuan, error :' . $e->getMessage());
+        }
+    }
+
+    public function batalkan_pengajuan(string $id) {
+        // BUG SIAPA AJA BOLEH
+        $transaksi = Transaksi::findOrFail($id);
+
+        try {
+            if($transaksi->status != 1) {
+                return redirect()->back()->with('error', 'Transaksi ini statusnya bukan dipinjam');
+            }
+            if($transaksi->ajukan_pengembalian == 0) {
+                return redirect()->back()->with('error', 'Transaksi ini belum diajukan pengembalian');
+            }
+
+            $transaksi->update(['ajukan_pengembalian' => false, 'jumlah_pengajuan' => 0]);
+            return redirect()->back()->with('sukses', 'Berhasil membatalkan pengajuan');
+        } catch(Exception $e) {
+            return redirect()->back()->with('error', 'Gagal membatalkan pengajuan');
+        }
+    }
+
+    public function hapus_transaksi(string $id) {
+        try {
+            $deleteData = Transaksi::findOrFail($id);
+            if(auth()->check()) {
+                if($deleteData->user_id != auth()->user()->id_user) {
+                    abort(403, 'Transaksi Bukan Milik Anda');
+                }
+            }
+
+            $deleteData->delete();
+
+            return redirect()->back()->with('sukses', 'Berhasil Menghapus Data Transaksi');
+        } catch(Exception $e) { 
+
+            return redirect()->back()->with('error', 'Gagal Menghapus Data Transaksi');
+        }
+    }
+
+    public function revisi_tgl(Request $request) {
+        // BUG SIAPA AJA BOLEH
+        try {
+            if(!$request->revisi_tgl || !$request->id_transaksi) {
+                return redirect()->back()->with('error', 'Revisi tanggal dan id transaksi tidak boleh kosong');
+            }
+
+            $revisi_tgl = Carbon::createFromFormat('Y-m-d', $request->revisi_tgl);
+
+            if ($revisi_tgl->lt(Carbon::tomorrow())) {
+                return redirect()->back()->with('error', 'Tanggal tidak boleh kurang dari besok');
+            }
+
+            $transaksi = Transaksi::find($request->id_transaksi);
+            
+            if($transaksi->status != 1) {
+                return redirect()->back()->with('error', 'Transaksi ini statusnya bukan dipinjam');
+            }
+
+            if($transaksi == null) {
+                return redirect()->back()->with('error', 'Data tidak ditemukan');
+            }
+
+            $transaksi->update(['ajukan_revisi_pengembalian' => true, 'tanggal_revisi_pengembalian' => $revisi_tgl]);
+
+            return $request->session()->flash('sukses', 'Berhasil mengajukan revisi tanggal kembali');
+        } catch(Exception $e) {
+            return redirect()->back()->with('error', 'Gagal mengajukan revisi tanggal kembali, error :' . $e->getMessage());
+        }
+    }
+
+    public function batalkan_revisi_tgl(string $id) {
+        // BUG SIAPA AJA BOLEH
+        $transaksi = Transaksi::findOrFail($id);
+
+        try {
+            if($transaksi->status != 1) {
+                return redirect()->back()->with('error', 'Transaksi ini statusnya bukan dipinjam');
+            }
+            if($transaksi->ajukan_revisi_pengembalian == 0) {
+                return redirect()->back()->with('error', 'Transaksi ini belum diajukan revisi');
+            }
+
+            $transaksi->update(['ajukan_revisi_pengembalian' => false, 'tanggal_revisi_pengembalian' => null]);
+            return redirect()->back()->with('sukses', 'Berhasil membatalkan revisi pengembalian');
+        } catch(Exception $e) {
+            return redirect()->back()->with('error', 'Gagal membatalkan revisi pengembalian');
+        }
+    }
+    // END
+
+    public function list_denda(Request $request) {
+        $query = Denda::where('user_id', auth()->user()->id_user)
+                        ->whereColumn('nominal', '!=', 'nominal_bayar');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('id_denda', 'like', "%{$search}%")
+                    ->orWhereHas('buku', function ($q) use ($search) {
+                        $q->where('judul_buku', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+
+        return view('dashboard.denda', [
+            'denda' => $query->get()
+        ]);
+    }
+
+    public function pembayaran_list(Request $request) {
+        $query = Pembayaran::whereHas('denda', function ($query) {
+                                $query->where('user_id', auth()->id());
+                            });
+
+        match($request->order) {
+            'newest' => $query->orderBy('created_at', 'desc'),
+            'oldest' => $query->orderBy('created_at', 'asc'),
+            default => $query->orderBy('created_at', 'asc')
+        };
+
+        match($request->status) {
+            '0' => $query->where('status', '0'),
+            '1' => $query->where('status', '1'),
+            '2' => $query->where('status', '2'),
+            '3' => $query->where('status', '3'),
+            '4' => $query->where('status', '4'),
+            '5' => $query->where('status', '5'),
+            default => $query->where('status', '0')
+        };
+
+
+        return view('dashboard.pembayaran_aktif', [
+            'pembayaran' => $query->get()
+        ]);
     }
 }

@@ -515,14 +515,6 @@ body {
     }
   }
 
-  .bgblur {
-    @apply top-0 left-0 w-full h-screen fixed bg-gray-50/30 backdrop-blur-sm z-99 opacity-0 pointer-events-none transition duration-300;
-  }
-
-  .bgblur.active {
-    @apply opacity-100 pointer-events-auto;
-  }
-
   .search_kategori_modal {
     @apply max-w-[750px] h-[550px] flex flex-col bg-background-secondary fixed z-100 top-1/2 left-1/2 -translate-1/2 shadow rounded-2xl px-7 py-5 opacity-0 transition-[opacity_transform_translate_scale_rotate] scale-0 duration-500 delay-200;
     width: calc(100vw - 40px);
@@ -591,7 +583,7 @@ body {
           @apply bg-background-secondary rounded-xl shadow p-6;
 
           .main-content-card-buku {
-            @apply flex flex-col sm:flex-row gap-6;
+            @apply flex flex-col min-[670px]:flex-row gap-6;
 
             .image-card-buku {
               @apply w-47 h-66 object-cover rounded-lg mx-auto sm:mx-0;

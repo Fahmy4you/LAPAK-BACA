@@ -47,7 +47,7 @@ button {
     @apply ml-auto transition-all duration-300;
 }
 #sidebar .side-menu {
-    @apply my-3 px-5 transition-all duration-300 flex flex-col;
+    @apply my-3 px-5 transition-all duration-300 flex flex-col overflow-y-auto;
     height: calc(100% - 90px);
 }
 #sidebar.hide .side-menu {
@@ -86,7 +86,7 @@ button {
     @apply pl-[54px] max-h-0 overflow-y-hidden transition-all duration-500;
 }
 #sidebar .side-dropdown.show {
-    @apply max-h-[200px];
+    @apply max-h-[250px];
 }
 #sidebar .side-dropdown a.active,
 #sidebar .side-dropdown a:hover {
@@ -189,7 +189,7 @@ main {
     @apply w-full p-[24px_20px_20px_20px];
 }
 main .title-container {
-    @apply flex justify-between min-[600px]:items-center px-3 flex-col min-[600px]:flex-row items-start gap-5;
+    @apply flex justify-between min-[700px]:items-center px-3 flex-col min-[700px]:flex-row items-start gap-5;
 }
 main .title-container .btn-plus {
     @apply flex items-center gap-2 px-3 py-2 bg-blue text-text-white text-[15px] rounded-lg;
@@ -220,6 +220,10 @@ main .breadcrumbs li.divider {
     @apply items-center gap-1 rounded-lg bg-red-500 px-3 py-1 text-xs text-white hover:bg-red-600;
 }
 
+.btn-detail {
+    @apply rounded-lg px-5 py-2 text-sm font-medium flex items-center gap-2;
+}
+
 .btn-primary-detail {
     @apply rounded-lg bg-blue-500 px-5 py-2 text-sm font-medium text-white hover:bg-blue-600 flex items-center gap-2;
 }
@@ -237,7 +241,7 @@ main .breadcrumbs li.divider {
         }
 
         .titleCardTrafficDashboard {
-            @apply text-sm text-gray-secondary;
+            @apply text-sm text-gray-text;
         }
         .countTextCardTrafficDashboard {
             @apply text-2xl font-bold text-text;
@@ -272,6 +276,128 @@ main .breadcrumbs li.divider {
 
             p {
                 @apply text-xs min-[600px]:text-sm mt-1;
+            }
+        }
+    }
+
+    .modal-quantity {
+        @apply bg-background z-[1000] opacity-0 pointer-events-none scale-0 fixed top-1/2 left-1/2 -translate-1/2 rounded-xl shadow-2xl w-[calc(100%-40px)] max-w-md mx-auto overflow-hidden border border-gray-secondary duration-500 delay-200;
+
+        .header-modal-quantity {
+            @apply p-6 border-b border-gray-secondary;
+
+            h3 {
+                @apply text-xl font-bold text-text line-clamp-1;
+            }
+
+            p {
+                @apply text-sm text-gray-text mt-1
+            }
+        }
+
+        .body-modal-quantity {
+            @apply p-6;
+
+            label {
+                @apply block text-sm font-medium text-gray-text mb-2;
+            }
+
+            input, select {
+                @apply w-full px-4 text-sm md:text-base py-2 border border-gray-secondary rounded-lg focus:ring-2 focus:ring-blue focus:border-blue outline-none transition-all placeholder:text-gray-text;
+            }
+        }
+
+        .footer-modal-quantity {
+            @apply p-6 bg-background flex flex-col sm:flex-row-reverse gap-3;
+
+            .btn_kirim {
+                @apply w-full sm:w-auto bg-blue text-text-white font-bold py-2.5 px-8 rounded-lg transition-colors shadow-md active:scale-95;
+            }
+
+            #btn_close {
+                @apply w-full sm:w-auto border border-gray-secondary text-text font-semibold py-2.5 px-8 rounded-lg hover:bg-gray-secondary transition-colors;
+            }
+        }
+    }
+
+    .modal-quantity.active {
+        @apply scale-100 opacity-100 pointer-events-auto;
+    }
+
+    .card_denda {
+        @apply w-full bg-background rounded-2xl overflow-hidden flex flex-col min-[570px]:flex-row min-[950px]:flex-col min-[1200px]:flex-row;
+
+        .image-container {
+            @apply relative w-full min-[570px]:w-[175px] min-[950px]:w-full min-[1200px]:w-[175px] max-h-[240px] aspect-[3/4] flex-shrink-0;
+
+            .image-div {
+                @apply w-full h-full;
+
+                img {
+                    @apply w-full h-full object-cover;
+                }
+            }
+
+            .badge-container {
+                @apply absolute top-3 left-3 bg-red-500 text-text-white text-[10px] font-bold px-2 py-1 rounded-md shadow-lg flex items-center gap-1;
+
+                .animation-badge-container {
+                    @apply relative flex h-2 w-2;
+
+                    .ping-pulse {
+                        @apply animate-ping absolute inline-flex h-full w-full rounded-full bg-text-white opacity-75;
+                    }
+
+                    .ping-noanimate {
+                        @apply relative inline-flex rounded-full h-2 w-2 bg-text-white;
+                    }
+                }
+            }
+        }
+
+        .content-card-denda {
+            @apply flex-grow p-5 flex flex-col justify-between;
+
+            div {
+                .title-card {
+                    @apply text-text font-extrabold text-lg leading-tight line-clamp-1;
+                }
+
+                .deskripsi-card {
+                    @apply text-gray-text text-xs font-medium mb-4;
+                }
+
+                .info-card {
+                    @apply grid grid-cols-2 gap-2 mb-4;
+
+                    .info-denda {
+                        @apply bg-background-secondary p-2 rounded-xl border border-gray-secondary;
+
+                        .denda-label {
+                            @apply text-[9px] uppercase font-bold text-red-500;
+                        }
+
+                        .denda-value {
+                            @apply text-red-500 font-semibold text-sm text-nowrap;
+                        }
+                    }
+
+                    .info-date {
+                        @apply bg-background-secondary p-2 rounded-xl border border-gray-secondary;
+
+                        .date-label {
+                            @apply text-[9px] uppercase font-bold text-gray-400;
+                        }
+
+                        .date-value {
+                            @apply text-gray-text font-semibold text-xs text-nowrap;
+                        }
+                    }
+                }
+            }
+
+            .bayar_denda_btn {
+                @apply w-full bg-blue hover:bg-blue-700 text-text-white text-sm font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2;
             }
         }
     }

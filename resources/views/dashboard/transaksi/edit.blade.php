@@ -85,10 +85,19 @@
 
         <!-- Input Jumlah Buku -->
         <div class="space-y-1">
-            <label class="text-sm font-medium text-gray-text">Jumlah Buku</label>
+            <label class="text-sm font-medium text-gray-text">Jumlah Peminjaman</label>
             <input type="number" value="{{ old('total_pinjam', $transaksi->total_pinjam) }}" name="total_pinjam" placeholder="Masukkan Jumlah Buku..." class="w-full rounded-lg border border-gray-secondary placeholder:text-gray-text px-3 py-2 text-sm focus:border-blue focus:outline-none focus:ring-1 focus:ring-blue"/>
         </div>
         @error('total_pinjam')
+            <p class="text-red-500 my-1">{{ $message }}</p>
+        @enderror
+
+        <!-- Input Jumlah Buku -->
+        <div class="space-y-1">
+            <label class="text-sm font-medium text-gray-text">Jumlah Dikembalikan</label>
+            <input type="number" value="{{ old('jumlah_dikembalikan', $transaksi->jumlah_dikembalikan) }}" name="jumlah_dikembalikan" placeholder="Masukkan Jumlah Buku..." class="w-full rounded-lg border border-gray-secondary placeholder:text-gray-text px-3 py-2 text-sm focus:border-blue focus:outline-none focus:ring-1 focus:ring-blue"/>
+        </div>
+        @error('jumlah_dikembalikan')
             <p class="text-red-500 my-1">{{ $message }}</p>
         @enderror
 

@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Buku;
 use App\Models\Role;
+use App\Models\Denda;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -31,6 +32,11 @@ class User extends Authenticatable
 
     public function buku_favorit(){
         return $this->belongsToMany(Buku::class, 'buku_favorit', 'user_id', 'buku_id');
+    }
+
+    public function denda()
+    {
+        return $this->hasMany(Denda::class, 'user_id', 'id_user');
     }
 
     /**
